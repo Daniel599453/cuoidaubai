@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghi chú theo ngày & giờ</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body {
+            background: linear-gradient(145deg, #f5f7fa 0%, #e9edf5 100%);
+            min-height: 100vh; margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .container {
+            max-width: 900px; width: 100%; background: white;
+            border-radius: 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            padding: 30px;
+        }
+        h1 {
+            font-size: 2rem; font-weight: 600; color: #1e293b;
+            margin-top: 0; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        h1 span {
+            background: #3b82f6; color: white; font-size: 1rem;
+            padding: 4px 12px; border-radius: 40px; font-weight: 500;
+        }
+        .input-area {
+            display: flex; flex-direction: column; gap: 14px;
+            margin-bottom: 28px; background: #f8fafc;
+            padding: 22px; border-radius: 24px; border: 1px solid #e2e8f0;
+        }
+        .row { display: flex; flex-wrap: wrap; gap: 14px; }
+        .row > * { flex: 1 1 200px; }
+        label {
+            font-size: 0.85rem; font-weight: 600; color: #475569;
+            display: block; margin-bottom: 6px;
+        }
+        input, textarea {
+            width: 100%; padding: 12px 16px;
+            border: 1.5px solid #cbd5e1; border-radius: 16px;
+            font-size: 1rem; background: white; outline: none;
+            transition: 0.2s;
+        }
+        input:focus, textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.15);
+        }
+        textarea { resize: vertical; min-height: 90px; }
+        .btn-primary {
+            background: #3b82f6; border: 1px solid #2563eb; color: white;
+            font-weight: 600; padding: 14px 22px; border-radius: 40px;
+            font-size: 1rem; cursor: pointer; transition: 0.2s;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(1px); }
+        .notes-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; flex-wrap: wrap;
+        }
+        .notes-header h2 {
+            font-size: 1.4rem; font-weight: 600; color: #0f172a; margin: 0;
+        }
+        .note-count {
+            background: #e2e8f0; color: #334155;
+            padding: 4px 14px; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 600;
+        }
+        .notes-list {
+            display: flex; flex-direction: column; gap: 12px;
+            max-height: 450px; overflow-y: auto; padding-right: 6px;
+        }
+        .note-item {
+            background: #ffffff; border: 1px solid #e9eef3;
+            border-radius: 20px; padding: 18px 20px;
+            display: flex; justify-content: space-between;
+            align-items: flex-start; gap: 16px;
+            animation: fadeIn 0.25s ease;
+        }
+        .note-item:hover { border-color: #bdd3eb; }
+        .note-content { flex: 1; word-break: break-word; }
+        .note-time {
+            font-size: 0.8rem; font-weight: 600; color: #3b82f6;
+            background: #eef4ff; display: inline-block;
+            padding: 4px 12px; border-radius: 40px; margin-bottom: 10px;
+        }
+        .note-text {
+            font-size: 1rem; color: #1e293b; line-height: 1.5;
+            margin: 0; white-space: pre-wrap;
+        }
+        .delete-btn {
+            background: transparent; border: none; color: #94a3b8;
+            font-size: 1.4rem; line-height: 1; cursor: pointer;
+            padding: 6px 10px; border-radius: 30px; transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .delete-btn:hover { background: #fee2e2; color: #dc2626; }
+        .empty-state {
+            text-align: center; color: #94a3b8; padding: 40px 20px;
+            border: 2px dashed #e2e8f0; border-radius: 24px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .footer-note {
+            margin-top: 24px; font-size: 0.8rem; color: #94a3b8;
+            text-align: center; border-top: 1px solid #e2e8f0; padding-top: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📝 Ghi chú <span>ngày & giờ</span></h1>
+
+    <div class="input-area">
+        <div class="row">
+            <div>
+                <label for="noteDate">📅 Ngày</label>
+                <input type="date" id="noteDate">
+            </div>
+            <div>
+                <label for="noteTime">⏰ Giờ</label>
+                <input type="time" id="noteTime">
+            </div>
+        </div>
+        <div>
+            <label for="noteContent">✏️ Nội dung ghi chú</label>
+            <textarea id="noteContent" placeholder="Nhập nội dung bạn muốn ghi lại..."></textarea>
+        </div>
+        <button class="btn-primary" id="addBtn" type="button">
+            <span>＋</span> Thêm ghi chú
+        </button>
+    </div>
+
+    <div class="notes-header">
+        <h2>📋 Danh sách ghi chú</h2>
+        <span class="note-count" id="noteCount">0 ghi chú</span>
+    </div>
+    <div class="notes-list" id="notesList"></div>
+    <div class="footer-note">Dữ liệu được lưu tự động vào trình duyệt của bạn.</div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    var STORAGE_KEY = 'notes_with_datetime_v3';
+    var notes = [];
+
+    // Lấy phần tử
+    var noteDate    = document.getElementById('noteDate');
+    var noteTime    = document.getElementById('noteTime');
+    var noteContent = document.getElementById('noteContent');
+    var addBtn      = document.getElementById('addBtn');
+    var notesList   = document.getElementById('notesList');
+    var noteCount   = document.getElementById('noteCount');
+
+    // ---------- localStorage an toàn ----------
+    function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {
+            console.warn('Không lưu được vào localStorage:', e);
+        }
+    }
+
+    // ---------- ID duy nhất ----------
+    function generateId() {
+        return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    // ---------- Escape HTML ----------
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // ---------- Định dạng ngày giờ ----------
+    function formatDateTime(dateStr, timeStr) {
+        if (!dateStr && !timeStr) return '⏱️ Không có thời gian';
+        var result = '';
+        if (dateStr) {
+            var p = dateStr.split('-');
+            result = (p.length === 3) ? (p[2] + '/' + p[1] + '/' + p[0]) : dateStr;
+        }
+        if (timeStr) {
+            if (result) result += ' · ';
+            result += timeStr;
+        }
+        return result || '⏱️ Không có thời gian';
+    }
+
+    // ---------- Load ----------
+    function loadNotes() {
+        var raw = safeGet(STORAGE_KEY);
+        notes = [];
+        if (raw) {
+            try {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    notes = parsed.map(function(n) {
+                        return {
+                            id: String(n.id || generateId()),
+                            date: n.date || '',
+                            time: n.time || '',
+                            content: n.content || '',
+                            createdAt: n.createdAt || new Date().toISOString()
+                        };
+                    });
+                }
+            } catch (e) {
+                console.warn('Dữ liệu cũ bị lỗi, bỏ qua:', e);
+                notes = [];
+            }
+        }
+    }
+
+    // ---------- Save ----------
+    function saveNotes() {
+        safeSet(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    // ---------- Render ----------
+    function renderNotes() {
+        var sorted = notes.slice().sort(function(a, b) {
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
+
+        noteCount.textContent = sorted.length + ' ghi chú';
+
+        if (sorted.length === 0) {
+            notesList.innerHTML = '<div class="empty-state">✨ Chưa có ghi chú nào. Hãy thêm ghi chú đầu tiên!</div>';
+            return;
+        }
+
+        var html = '';
+        sorted.forEach(function(note) {
+            html +=
+                '<div class="note-item">' +
+                    '<div class="note-content">' +
+                        '<div class="note-time">' + escapeHtml(formatDateTime(note.date, note.time)) + '</div>' +
+                        '<p class="note-text">' + escapeHtml(note.content) + '</p>' +
+                    '</div>' +
+                    '<button type="button" class="delete-btn" data-id="' + escapeHtml(note.id) + '" title="Xóa">✕</button>' +
+                '</div>';
+        });
+
+        notesList.innerHTML = html;
+
+        // Gắn sự kiện xóa
+        var btns = notesList.querySelectorAll('.delete-btn');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener('click', function(e) {
+                var id = e.currentTarget.getAttribute('data-id');
+                deleteNote(id);
+            });
+        }
+    }
+
+    // ---------- Thêm ----------
+    function addNote() {
+        var date = (noteDate.value || '').trim();
+        var time = (noteTime.value || '').trim();
+        var content = (noteContent.value || '').trim();
+
+        if (!content) {
+            alert('Vui lòng nhập nội dung ghi chú!');
+            noteContent.focus();
+            return;
+        }
+
+        var newNote = {
+            id: generateId(),
+            date: date,
+            time: time,
+            content: content,
+            createdAt: new Date().toISOString()
+        };
+
+        notes.push(newNote);
+        saveNotes();
+
+        noteContent.value = '';
+        noteContent.focus();
+
+        renderNotes();
+        console.log('Đã thêm ghi chú:', newNote); // giúp bạn kiểm tra
+    }
+
+    // ---------- Xóa ----------
+    function deleteNote(id) {
+        notes = notes.filter(function(n) { return String(n.id) !== String(id); });
+        saveNotes();
+        renderNotes();
+    }
+
+    // ---------- Mặc định ngày giờ ----------
+    function setDefaultDateTime() {
+        var now = new Date();
+        if (!noteDate.value) {
+            noteDate.value = now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+        }
+        if (!noteTime.value) {
+            noteTime.value = String(now.getHours()).padStart(2, '0') + ':' +
+                String(now.getMinutes()).padStart(2, '0');
+        }
+    }
+
+    // ---------- Init (gọi NGAY, không chờ DOMContentLoaded) ----------
+    function init() {
+        loadNotes();
+        setDefaultDateTime();
+        renderNotes();
+
+        addBtn.addEventListener('click', addNote);
+
+        noteContent.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                addNote();
+            }
+        });
+
+        console.log('App đã khởi tạo thành công. Nút thêm đã sẵn sàng.');
+    }
+
+    // Script nằm cuối body → DOM đã sẵn sàng → gọi luôn
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
+</body>
+</html>
